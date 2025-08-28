@@ -1,0 +1,70 @@
+// --- IMAGE API KEY HANDLING ---
+const IMAGE_API_KEY = localStorage.getItem('GEMINI_IMAGE_API_KEY') || '';
+
+if (!IMAGE_API_KEY) {
+  // Show prompt UI for image API key input (similar to main API key prompt)
+  const rootDiv = document.getElementById('root');
+  if (rootDiv) {
+    const imageApiKeyPrompt = document.createElement('div');
+    imageApiKeyPrompt.className = 'font-sans p-8 text-center max-w-2xl mx-auto mt-10 bg-white dark:bg-dark-base-200 rounded-xl shadow-xl';
+    imageApiKeyPrompt.innerHTML = `
+      <h2 class="text-2xl font-bold mb-2 text-red-600">Image API Key Required</h2>
+      <p class="mb-6 text-base-content/80 dark:text-dark-base-content/80">
+        Please enter your Gemini Image API Key to enable image generation
+      </p>
+      <input 
+          id="imageApiKeyInput" 
+          type="password" 
+          class="w-full px-4 py-3 mb-4 border-2 border-gray-300 rounded-lg text-lg focus:border-brand-primary focus:ring-2 focus:ring-brand-secondary" 
+          placeholder="Enter your Gemini Image API key"
+          autocomplete="off"
+      />
+      <button 
+          id="saveImageApiKey" 
+          class="w-full px-4 py-3 bg-brand-primary text-white text-lg font-semibold rounded-lg hover:bg-brand-primary/90 transition-colors"
+      >
+          Save Image API Key
+      </button>
+      <p class="mt-6 text-sm text-gray-600 dark:text-gray-300">
+          Your API key is stored locally in your browser and never sent to any server.
+      </p>
+      <div class="mt-8 pt-6 border-t border-base-300 dark:border-dark-base-300">
+          <p class="text-sm">
+              Get your API key from 
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-brand-secondary hover:underline ml-1">
+                  Google AI Studio
+              </a>
+          </p>
+      </div>
+    `;
+    rootDiv.appendChild(imageApiKeyPrompt);
+
+    document.getElementById('saveImageApiKey').addEventListener('click', () => {
+      const key = document.getElementById('imageApiKeyInput').value;
+      if (key) {
+        localStorage.setItem('GEMINI_IMAGE_API_KEY', key);
+        location.reload();
+      } else {
+        alert('Please enter a valid Image API key');
+      }
+    });
+  }
+  throw new Error("IMAGE_API_KEY not set");
+}
+
+// --- IMAGE API CLIENT ---
+const imageAi = new GoogleGenAI({ apiKey: IMAGE_API_KEY });
+
+// --- MODIFIED generateImage FUNCTION ---
+const generateImage = async (prompt) => {
+  const response = await imageAi.models.generateImages({
+    model: 'imagen-3.0-generate-002',
+    prompt: prompt,
+    config: {
+      numberOfImages: 4,
+      outputMimeType: 'image/jpeg',
+      aspectRatio: '1:1',
+    },
+  });
+  return response.generatedImages.map(img => `data:image/jpeg;base64,${img.image.imageBytes}`);
+};
