@@ -1,12 +1,12 @@
 export class ElevenLabsService {
   private apiKey: string
-  private voiceId: string = 'EXAVITQu4vr4xnSDxMaL' // Default ElevenLabs voice ID
+  private voice: string = 'Alice' // Default ElevenLabs voice name
   private audioContext: AudioContext | null = null
 
-  constructor(apiKey: string, voiceId?: string) {
+  constructor(apiKey: string, voice?: string) {
     this.apiKey = apiKey
-    if (voiceId) {
-      this.voiceId = voiceId
+    if (voice) {
+      this.voice = voice
     }
     this.initAudioContext()
   }
@@ -28,7 +28,7 @@ export class ElevenLabsService {
 
     try {
       const response = await fetch(
-        'https://api.aimlapi.com/elevenlabs/v1/text-to-speech',
+        'https://api.aimlapi.com/v1/tts',
         {
           method: 'POST',
           headers: {
@@ -36,13 +36,9 @@ export class ElevenLabsService {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
+            model: 'elevenlabs/eleven_multilingual_v2',
             text: text,
-            voice_id: this.voiceId,
-            model_id: 'eleven_monolingual_v1',
-            voice_settings: {
-              stability: 0.5,
-              similarity_boost: 0.75,
-            },
+            voice: this.voice,
           }),
         }
       )
@@ -53,6 +49,8 @@ export class ElevenLabsService {
           const errorData = await response.json()
           if (errorData?.error?.message) {
             errorMessage += ` - ${errorData.error.message}`
+          } else if (errorData?.detail) {
+            errorMessage += ` - ${errorData.detail}`
           }
         } catch (_) {
           // Ignore JSON parse errors
