@@ -108,7 +108,7 @@ const elevenLabs = getElevenLabsService(apiKey)
 await elevenLabs.speakText('Hello, this is ElevenLabs')
 
 // Change voice
-elevenLabs.setVoiceId('NEW_VOICE_ID')
+elevenLabs.setVoice('Rachel')
 ```
 
 ## Error Handling
