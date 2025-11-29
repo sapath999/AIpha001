@@ -216,14 +216,6 @@ export function AudioInterface() {
   }
 
   const stopPlayback = () => {
-    if (audioSourceRef.current) {
-      try {
-        audioSourceRef.current.stop()
-      } catch (err) {
-        console.warn('Error stopping audio:', err)
-      }
-      audioSourceRef.current = null
-    }
     setIsPlaying(false)
   }
 
