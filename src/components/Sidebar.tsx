@@ -1,6 +1,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { MessageSquare, Image, ChefHat, Search, X } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '../stores/useAppStore'
 import { Button } from './ui/Button'
 import { cn } from '../lib/utils'
