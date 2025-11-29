@@ -87,7 +87,7 @@ export function AudioInterface() {
       timestamp: formatTime(new Date())
     }
     setMessages([welcomeMessage])
-  }, [user?.apiKey])
+  }, [])
 
   const startRecording = () => {
     if (!recognitionRef.current) {
