@@ -1,17 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { 
-  Mic, 
-  MicOff, 
-  Volume2, 
-  VolumeX, 
-  ArrowLeft, 
-  Trash2, 
-  User, 
+import {
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  ArrowLeft,
+  Trash2,
+  User,
   Bot,
   AlertCircle,
-  Settings
+  Settings,
+  Menu
 } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { Card, CardContent } from '../components/ui/Card'
