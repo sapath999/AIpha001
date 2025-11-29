@@ -73,12 +73,10 @@ export function AudioInterface() {
     }
 
     // Initialize ElevenLabs service
-    if (user?.apiKey) {
-      try {
-        elevenLabsRef.current = getElevenLabsService(user.apiKey)
-      } catch (err) {
-        console.warn('ElevenLabs service initialization failed:', err)
-      }
+    try {
+      elevenLabsRef.current = getElevenLabsService()
+    } catch (err) {
+      console.warn('ElevenLabs service initialization failed:', err)
     }
 
     // Add welcome message
