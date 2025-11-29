@@ -96,8 +96,8 @@ export class ElevenLabsService {
     }
   }
 
-  setVoiceId(voiceId: string) {
-    this.voiceId = voiceId
+  setVoice(voice: string) {
+    this.voice = voice
   }
 }
 
