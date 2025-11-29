@@ -291,11 +291,11 @@ export function AudioInterface() {
   return (
     <div className="h-full bg-gray-900 flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b border-gray-800">
-        <div className="flex items-center gap-4">
+      <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-800 gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <button
             onClick={() => navigate('/')}
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity group"
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity group flex-shrink-0"
             title="Go to home"
           >
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-600 to-brand-700 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-brand-600/50 transition-shadow">
@@ -315,7 +315,18 @@ export function AudioInterface() {
             </Button>
           )}
 
-          <div>
+          {!user && (
+            <Button
+              variant="ghost"
+              onClick={() => navigate('/')}
+              className="gap-2 sm:hidden flex-shrink-0"
+              title="Back to home"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+          )}
+
+          <div className="hidden sm:block">
             <h1 className="text-xl font-bold text-white">Voice AI</h1>
             <p className="text-sm text-gray-400">Natural conversation with AI</p>
           </div>
