@@ -63,7 +63,7 @@ export function AudioInterface() {
   const navigate = useNavigate()
   const { user, addToast } = useAppStore()
 
-  // Initialize speech recognition and synthesis
+  // Initialize speech recognition and audio context
   useEffect(() => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
@@ -73,8 +73,11 @@ export function AudioInterface() {
       recognitionRef.current.lang = 'en-US'
     }
 
-    if ('speechSynthesis' in window) {
-      synthesisRef.current = window.speechSynthesis
+    // Initialize audio context for ElevenLabs
+    try {
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)()
+    } catch (err) {
+      console.warn('AudioContext not supported:', err)
     }
 
     // Add welcome message
