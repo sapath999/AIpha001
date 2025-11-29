@@ -123,27 +123,30 @@ export function AudioInterface() {
     try {
       const gemini = getGeminiService(user.apiKey)
       const response = await gemini.sendMessage(transcript)
-      
+
       const assistantMessage: Message = {
         id: generateId(),
         role: 'assistant',
         content: response.text,
         timestamp: formatTime(new Date())
       }
-      
+
       setMessages(prev => [...prev, assistantMessage])
-      
-      // Text-to-speech
-      if (synthesisRef.current) {
-        const utterance = new SpeechSynthesisUtterance(response.text)
-        utterance.rate = 0.9
-        utterance.pitch = 1
-        utterance.volume = 0.8
-        
-        utterance.onstart = () => setIsPlaying(true)
-        utterance.onend = () => setIsPlaying(false)
-        
-        synthesisRef.current.speak(utterance)
+
+      // Text-to-speech with ElevenLabs
+      try {
+        const elevenLabs = getElevenLabsService(user.apiKey)
+        setIsPlaying(true)
+        await elevenLabs.speakText(response.text)
+      } catch (voiceErr) {
+        console.error('ElevenLabs TTS error:', voiceErr)
+        addToast({
+          type: 'error',
+          title: 'Voice Error',
+          description: 'Failed to generate voice response. Check API key configuration.'
+        })
+      } finally {
+        setIsPlaying(false)
       }
     } catch (err) {
       console.error('Speech processing error:', err)
