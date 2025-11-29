@@ -196,10 +196,15 @@ export function AudioInterface() {
   }
 
   const stopPlayback = () => {
-    if (synthesisRef.current) {
-      synthesisRef.current.cancel()
-      setIsPlaying(false)
+    if (audioSourceRef.current) {
+      try {
+        audioSourceRef.current.stop()
+      } catch (err) {
+        console.warn('Error stopping audio:', err)
+      }
+      audioSourceRef.current = null
     }
+    setIsPlaying(false)
   }
 
   const MessageBubble = ({ message }: { message: Message }) => {
