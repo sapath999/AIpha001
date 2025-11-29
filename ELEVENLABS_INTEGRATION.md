@@ -51,14 +51,13 @@ This key is automatically loaded from environment variables.
 
 The service uses the following default settings:
 
-- **Voice ID**: `EXAVITQu4vr4xnSDxMaL` (default ElevenLabs voice)
-- **Model**: `eleven_monolingual_v1`
-- **Stability**: 0.5 (natural variation)
-- **Similarity Boost**: 0.75 (voice clarity)
+- **Voice**: `Alice` (default ElevenLabs voice name)
+- **Model**: `elevenlabs/eleven_multilingual_v2`
+- **Supported Languages**: 29 languages with natural multilingual support
 
-You can customize the voice ID by calling:
+You can customize the voice by calling:
 ```typescript
-elevenLabsService.setVoiceId('VOICE_ID_HERE')
+elevenLabsService.setVoice('Rachel')  // Other options: Alice, Bella, Chris, etc.
 ```
 
 ## API Endpoints
