@@ -17,6 +17,7 @@ import { Button } from '../components/ui/Button'
 import { Card, CardContent } from '../components/ui/Card'
 import { useAppStore } from '../stores/useAppStore'
 import { getGeminiService } from '../lib/gemini'
+import { getElevenLabsService, resetElevenLabsService } from '../lib/elevenlabs'
 import { formatTime, generateId } from '../lib/utils'
 import type { Message } from '../types'
 
