@@ -65,7 +65,7 @@ elevenLabsService.setVoice('Rachel')  // Other options: Alice, Bella, Chris, etc
 The integration uses the following AI/API ML endpoint:
 
 ```
-POST https://api.aimlapi.com/elevenlabs/v1/text-to-speech
+POST https://api.aimlapi.com/v1/tts
 
 Headers:
   Authorization: Bearer <AIMLAPI_KEY>
@@ -73,14 +73,13 @@ Headers:
 
 Body:
 {
+  "model": "elevenlabs/eleven_multilingual_v2",
   "text": "Your text here",
-  "voice_id": "EXAVITQu4vr4xnSDxMaL",
-  "model_id": "eleven_monolingual_v1",
-  "voice_settings": {
-    "stability": 0.5,
-    "similarity_boost": 0.75
-  }
+  "voice": "Alice"
 }
+
+Response:
+  Returns audio/mp3 binary data
 ```
 
 ## Usage
