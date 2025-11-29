@@ -35,16 +35,22 @@ const tools = [
 ]
 
 export function Sidebar() {
-  const { 
-    activeTool, 
-    setActiveTool, 
-    sidebarOpen, 
+  const navigate = useNavigate()
+  const {
+    activeTool,
+    setActiveTool,
+    sidebarOpen,
     setSidebarOpen,
-    sidebarHidden 
+    sidebarHidden
   } = useAppStore()
 
   const handleToolSelect = (toolId: Tool) => {
     setActiveTool(toolId)
+    setSidebarOpen(false)
+  }
+
+  const handleLogoClick = () => {
+    navigate('/')
     setSidebarOpen(false)
   }
 
