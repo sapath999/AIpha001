@@ -39,13 +39,13 @@ Speaker Output
 
 ### API Key Setup
 
-The ElevenLabs service uses your AI/API ML API key:
+The ElevenLabs service uses your AI/API ML API key from environment variables:
 
 ```
-AIMLAPI_KEY: 04483764133341028adc57f184538354
+VITE_AIMLAPI_KEY: 04483764133341028adc57f184538354
 ```
 
-This key is automatically loaded from environment variables.
+This key is automatically loaded from environment variables and used for all TTS requests. It is separate from your Gemini API key.
 
 ### Voice Settings
 
