@@ -100,8 +100,8 @@ Response:
 ```typescript
 import { getElevenLabsService } from '../lib/elevenlabs'
 
-// Get service instance
-const elevenLabs = getElevenLabsService(apiKey)
+// Get service instance (uses VITE_AIMLAPI_KEY from environment)
+const elevenLabs = getElevenLabsService()
 
 // Synthesize and play text
 await elevenLabs.speakText('Hello, this is ElevenLabs')
