@@ -184,6 +184,17 @@ export function AudioInterface() {
     recognitionRef.current.onend = () => {
       setIsRecording(false)
     }
+
+    return () => {
+      resetElevenLabsService()
+      if (audioSourceRef.current) {
+        try {
+          audioSourceRef.current.stop()
+        } catch (err) {
+          console.warn('Error stopping audio on unmount:', err)
+        }
+      }
+    }
   }, [user?.apiKey])
 
   const clearConversation = () => {
