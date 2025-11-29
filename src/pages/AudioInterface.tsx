@@ -135,19 +135,27 @@ export function AudioInterface() {
       setMessages(prev => [...prev, assistantMessage])
 
       // Text-to-speech with ElevenLabs
-      try {
-        const elevenLabs = getElevenLabsService(user.apiKey)
-        setIsPlaying(true)
-        await elevenLabs.speakText(response.text)
-      } catch (voiceErr) {
-        console.error('ElevenLabs TTS error:', voiceErr)
+      if (elevenLabsRef.current) {
+        try {
+          setIsPlaying(true)
+          await elevenLabsRef.current.speakText(response.text)
+        } catch (voiceErr) {
+          console.error('ElevenLabs TTS error:', voiceErr)
+          addToast({
+            type: 'error',
+            title: 'Voice Error',
+            description: 'Failed to generate voice response. Check API key configuration.'
+          })
+        } finally {
+          setIsPlaying(false)
+        }
+      } else {
+        console.warn('ElevenLabs service not initialized')
         addToast({
-          type: 'error',
-          title: 'Voice Error',
-          description: 'Failed to generate voice response. Check API key configuration.'
+          type: 'warning',
+          title: 'Voice Service',
+          description: 'Voice synthesis service is initializing. Please try again.'
         })
-      } finally {
-        setIsPlaying(false)
       }
     } catch (err) {
       console.error('Speech processing error:', err)
