@@ -196,13 +196,7 @@ export function AudioInterface() {
 
     return () => {
       resetElevenLabsService()
-      if (audioSourceRef.current) {
-        try {
-          audioSourceRef.current.stop()
-        } catch (err) {
-          console.warn('Error stopping audio on unmount:', err)
-        }
-      }
+      elevenLabsRef.current = null
     }
   }, [user?.apiKey])
 
