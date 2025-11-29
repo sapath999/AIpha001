@@ -107,13 +107,9 @@ export class ElevenLabsService {
 
 let elevenLabsInstance: ElevenLabsService | null = null
 
-export function getElevenLabsService(apiKey?: string): ElevenLabsService {
-  if (!elevenLabsInstance && apiKey) {
-    elevenLabsInstance = new ElevenLabsService(apiKey)
-  }
-
+export function getElevenLabsService(): ElevenLabsService {
   if (!elevenLabsInstance) {
-    throw new Error('ElevenLabs service not initialized. Please provide an API key.')
+    elevenLabsInstance = new ElevenLabsService()
   }
 
   return elevenLabsInstance
