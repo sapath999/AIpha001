@@ -56,9 +56,10 @@ export function AudioInterface() {
   const [isPlaying, setIsPlaying] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [error, setError] = useState('')
-  
+
   const recognitionRef = useRef<any>(null)
-  const synthesisRef = useRef<SpeechSynthesis | null>(null)
+  const audioSourceRef = useRef<AudioBufferSourceNode | null>(null)
+  const audioContextRef = useRef<AudioContext | null>(null)
   const navigate = useNavigate()
   const { user, addToast } = useAppStore()
 
