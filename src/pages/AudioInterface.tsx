@@ -58,8 +58,7 @@ export function AudioInterface() {
   const [error, setError] = useState('')
 
   const recognitionRef = useRef<any>(null)
-  const audioSourceRef = useRef<AudioBufferSourceNode | null>(null)
-  const audioContextRef = useRef<AudioContext | null>(null)
+  const elevenLabsRef = useRef<any>(null)
   const navigate = useNavigate()
   const { user, addToast } = useAppStore()
 
