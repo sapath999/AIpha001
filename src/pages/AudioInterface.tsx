@@ -292,15 +292,28 @@ export function AudioInterface() {
       {/* Header */}
       <div className="flex items-center justify-between p-6 border-b border-gray-800">
         <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/dashboard')}
-            className="gap-2"
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity group"
+            title="Go to home"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
-          </Button>
-          
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-600 to-brand-700 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-brand-600/50 transition-shadow">
+              <span className="text-sm font-bold text-white">α</span>
+            </div>
+            <span className="font-semibold text-white hidden sm:inline">Alpha001</span>
+          </button>
+
+          {user && (
+            <Button
+              variant="ghost"
+              onClick={() => navigate('/dashboard')}
+              className="gap-2 hidden sm:flex"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Dashboard
+            </Button>
+          )}
+
           <div>
             <h1 className="text-xl font-bold text-white">Voice AI</h1>
             <p className="text-sm text-gray-400">Natural conversation with AI</p>
