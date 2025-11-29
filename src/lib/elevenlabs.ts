@@ -1,11 +1,23 @@
 export class ElevenLabsService {
   private apiKey: string
   private voiceId: string = 'EXAVITQu4vr4xnSDxMaL' // Default ElevenLabs voice ID
+  private audioContext: AudioContext | null = null
 
   constructor(apiKey: string, voiceId?: string) {
     this.apiKey = apiKey
     if (voiceId) {
       this.voiceId = voiceId
+    }
+    this.initAudioContext()
+  }
+
+  private initAudioContext() {
+    if (!this.audioContext) {
+      try {
+        this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
+      } catch (err) {
+        console.warn('AudioContext initialization failed:', err)
+      }
     }
   }
 
@@ -16,7 +28,7 @@ export class ElevenLabsService {
 
     try {
       const response = await fetch(
-        `https://api.aimlapi.com/elevenlabs/text-to-speech`,
+        'https://api.aimlapi.com/elevenlabs/v1/text-to-speech',
         {
           method: 'POST',
           headers: {
@@ -36,15 +48,23 @@ export class ElevenLabsService {
       )
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => null)
-        throw new Error(
-          `ElevenLabs API error: ${response.status} ${response.statusText}. ${
-            errorData?.error?.message || ''
-          }`
-        )
+        let errorMessage = `ElevenLabs API error: ${response.status} ${response.statusText}`
+        try {
+          const errorData = await response.json()
+          if (errorData?.error?.message) {
+            errorMessage += ` - ${errorData.error.message}`
+          }
+        } catch (_) {
+          // Ignore JSON parse errors
+        }
+        throw new Error(errorMessage)
       }
 
-      return await response.arrayBuffer()
+      const data = await response.arrayBuffer()
+      if (data.byteLength === 0) {
+        throw new Error('Received empty audio response from ElevenLabs')
+      }
+      return data
     } catch (error) {
       console.error('ElevenLabs synthesis error:', error)
       throw error
@@ -52,14 +72,21 @@ export class ElevenLabsService {
   }
 
   async speakText(text: string): Promise<void> {
+    if (!this.audioContext) {
+      this.initAudioContext()
+    }
+
+    if (!this.audioContext) {
+      throw new Error('AudioContext not available')
+    }
+
     try {
       const audioBuffer = await this.synthesizeAudio(text)
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
-      const audioData = await audioContext.decodeAudioData(audioBuffer)
-      
-      const source = audioContext.createBufferSource()
+      const audioData = await this.audioContext.decodeAudioData(audioBuffer.slice(0))
+
+      const source = this.audioContext.createBufferSource()
       source.buffer = audioData
-      source.connect(audioContext.destination)
+      source.connect(this.audioContext.destination)
       source.start(0)
 
       return new Promise((resolve) => {
