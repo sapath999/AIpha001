@@ -3,7 +3,11 @@ export class ElevenLabsService {
   private voice: string = 'Alice' // Default ElevenLabs voice name
   private audioContext: AudioContext | null = null
 
-  constructor(apiKey: string, voice?: string) {
+  constructor(voice?: string) {
+    const apiKey = import.meta.env.VITE_AIMLAPI_KEY
+    if (!apiKey) {
+      throw new Error('VITE_AIMLAPI_KEY environment variable is not set')
+    }
     this.apiKey = apiKey
     if (voice) {
       this.voice = voice
