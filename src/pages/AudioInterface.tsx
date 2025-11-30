@@ -1,22 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { 
-  Mic, 
-  MicOff, 
-  Volume2, 
-  VolumeX, 
-  ArrowLeft, 
-  Trash2, 
-  User, 
+import {
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  ArrowLeft,
+  Trash2,
+  User,
   Bot,
   AlertCircle,
-  Settings
+  Settings,
+  Menu
 } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { Card, CardContent } from '../components/ui/Card'
 import { useAppStore } from '../stores/useAppStore'
 import { getGeminiService } from '../lib/gemini'
+import { getElevenLabsService, resetElevenLabsService } from '../lib/elevenlabs'
 import { formatTime, generateId } from '../lib/utils'
 import type { Message } from '../types'
 
@@ -55,13 +57,13 @@ export function AudioInterface() {
   const [isPlaying, setIsPlaying] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [error, setError] = useState('')
-  
+
   const recognitionRef = useRef<any>(null)
-  const synthesisRef = useRef<SpeechSynthesis | null>(null)
+  const elevenLabsRef = useRef<any>(null)
   const navigate = useNavigate()
   const { user, addToast } = useAppStore()
 
-  // Initialize speech recognition and synthesis
+  // Initialize speech recognition and ElevenLabs service
   useEffect(() => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
@@ -71,8 +73,11 @@ export function AudioInterface() {
       recognitionRef.current.lang = 'en-US'
     }
 
-    if ('speechSynthesis' in window) {
-      synthesisRef.current = window.speechSynthesis
+    // Initialize ElevenLabs service
+    try {
+      elevenLabsRef.current = getElevenLabsService()
+    } catch (err) {
+      console.warn('ElevenLabs service initialization failed:', err)
     }
 
     // Add welcome message
@@ -118,27 +123,38 @@ export function AudioInterface() {
     try {
       const gemini = getGeminiService(user.apiKey)
       const response = await gemini.sendMessage(transcript)
-      
+
       const assistantMessage: Message = {
         id: generateId(),
         role: 'assistant',
         content: response.text,
         timestamp: formatTime(new Date())
       }
-      
+
       setMessages(prev => [...prev, assistantMessage])
-      
-      // Text-to-speech
-      if (synthesisRef.current) {
-        const utterance = new SpeechSynthesisUtterance(response.text)
-        utterance.rate = 0.9
-        utterance.pitch = 1
-        utterance.volume = 0.8
-        
-        utterance.onstart = () => setIsPlaying(true)
-        utterance.onend = () => setIsPlaying(false)
-        
-        synthesisRef.current.speak(utterance)
+
+      // Text-to-speech with ElevenLabs
+      if (elevenLabsRef.current) {
+        try {
+          setIsPlaying(true)
+          await elevenLabsRef.current.speakText(response.text)
+        } catch (voiceErr) {
+          console.error('ElevenLabs TTS error:', voiceErr)
+          addToast({
+            type: 'error',
+            title: 'Voice Error',
+            description: 'Failed to generate voice response. Check API key configuration.'
+          })
+        } finally {
+          setIsPlaying(false)
+        }
+      } else {
+        console.warn('ElevenLabs service not initialized')
+        addToast({
+          type: 'warning',
+          title: 'Voice Service',
+          description: 'Voice synthesis service is initializing. Please try again.'
+        })
       }
     } catch (err) {
       console.error('Speech processing error:', err)
@@ -176,6 +192,11 @@ export function AudioInterface() {
     recognitionRef.current.onend = () => {
       setIsRecording(false)
     }
+
+    return () => {
+      resetElevenLabsService()
+      elevenLabsRef.current = null
+    }
   }, [user?.apiKey])
 
   const clearConversation = () => {
@@ -188,10 +209,7 @@ export function AudioInterface() {
   }
 
   const stopPlayback = () => {
-    if (synthesisRef.current) {
-      synthesisRef.current.cancel()
-      setIsPlaying(false)
-    }
+    setIsPlaying(false)
   }
 
   const MessageBubble = ({ message }: { message: Message }) => {
@@ -273,18 +291,42 @@ export function AudioInterface() {
   return (
     <div className="h-full bg-gray-900 flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b border-gray-800">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/dashboard')}
-            className="gap-2"
+      <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-800 gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity group flex-shrink-0"
+            title="Go to home"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
-          </Button>
-          
-          <div>
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-600 to-brand-700 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-brand-600/50 transition-shadow">
+              <span className="text-sm font-bold text-white">α</span>
+            </div>
+            <span className="font-semibold text-white hidden sm:inline">Alpha001</span>
+          </button>
+
+          {user && (
+            <Button
+              variant="ghost"
+              onClick={() => navigate('/dashboard')}
+              className="gap-2 hidden sm:flex"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Dashboard
+            </Button>
+          )}
+
+          {!user && (
+            <Button
+              variant="ghost"
+              onClick={() => navigate('/')}
+              className="gap-2 sm:hidden flex-shrink-0"
+              title="Back to home"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+          )}
+
+          <div className="hidden sm:block">
             <h1 className="text-xl font-bold text-white">Voice AI</h1>
             <p className="text-sm text-gray-400">Natural conversation with AI</p>
           </div>
